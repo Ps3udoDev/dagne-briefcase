@@ -56,6 +56,10 @@ describe("emotion diary v1", () => {
     expect(getExerciseSchema("emotion-diary", 1, "nope")).toBeNull();
     expect(getExerciseSchema("emotion-diary", 1, "entry")).not.toBeNull();
   });
+  it("getExerciseSchema rejects inherited keys", () => {
+    for (const k of ["constructor", "__proto__", "toString"])
+      expect(getExerciseSchema("emotion-diary", 1, k)).toBeNull();
+  });
   it("EMOTION_WHEEL has 6 basics with 6 secondaries each", () => {
     expect(EMOTION_WHEEL).toHaveLength(6);
     for (const b of EMOTION_WHEEL) expect(b.secondaries).toHaveLength(6);

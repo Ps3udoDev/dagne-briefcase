@@ -10,7 +10,7 @@ export function getExerciseSchema(
   section: string,
 ): z.ZodType | null {
   if (key !== emotionDiaryV1.key || version !== emotionDiaryV1.version) return null;
-  return (
-    (emotionDiaryV1.sections as Record<string, z.ZodType>)[section] ?? null
-  );
+  return Object.hasOwn(emotionDiaryV1.sections, section)
+    ? (emotionDiaryV1.sections as Record<string, z.ZodType>)[section]!
+    : null;
 }
