@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   UserRound,
+  Users,
   X,
 } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@psicoiris/database';
@@ -26,6 +27,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/', label: 'Resumen', icon: LayoutDashboard, matchExact: true },
   { href: '/perfil', label: 'Portafolio', icon: UserRound },
   { href: '/posts', label: 'Publicaciones', icon: FileText },
+  { href: '/pacientes', label: 'Pacientes', icon: Users },
   { href: '/solicitudes', label: 'Solicitudes', icon: Inbox },
 ];
 
