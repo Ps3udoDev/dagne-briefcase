@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { createServerSupabaseClient } from '@psicoiris/database/server';
 import { Badge } from '@psicoiris/ui';
 import { AssignDiaryButton, PatientAccessPanel } from '@/components/PatientForms';
+import { EntryCard, formatEntryDate, groupByDate, type DiaryEntryRow } from '@/components/exercises/emotion-diary/EntryCard';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
   if (!z.uuid().safeParse(id).success) notFound();
 
   const supabase = createServerSupabaseClient(await cookies());
-  const [{ data: patient }, { data: access }, { data: assignments }] = await Promise.all([
+  const [{ data: patient }, { data: access }, { data: assignments }, { data: sharedRows }] = await Promise.all([
     supabase.from('patients').select('id, full_name, email, phone').eq('id', id).maybeSingle(),
     supabase.from('user_roles').select('user_id').eq('patient_id', id).limit(1).maybeSingle(),
     supabase
@@ -34,7 +35,17 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
       .select('id, exercise_key, starts_on, ends_on, min_days, status')
       .eq('patient_id', id)
       .order('created_at', { ascending: false }),
+    // RLS: el staff solo recibe registros compartidos; el filtro lo hace explícito.
+    supabase
+      .from('exercise_entries')
+      .select('id, entry_date, data, shared_at')
+      .eq('patient_id', id)
+      .eq('section', 'entry')
+      .not('shared_at', 'is', null)
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false }),
   ]);
+  const shared = (sharedRows ?? []) as DiaryEntryRow[];
   if (!patient) notFound();
 
   return (
@@ -89,7 +100,30 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
         </section>
       </div>
 
-      {/* Task 7: sección «Compartido por el paciente». */}
+      <section aria-labelledby="shared-title" className="space-y-4">
+        <div className="space-y-1">
+          <h2 id="shared-title" className="font-serif text-2xl text-plum-ink">Compartido por el paciente</h2>
+          <p className="text-sm text-on-surface-variant">Solo lectura: registros del diario que el paciente decidió compartir.</p>
+        </div>
+        {shared.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-mauve-border p-6 text-center text-sm text-on-surface-variant">
+            Aún no hay registros compartidos.
+          </p>
+        ) : (
+          groupByDate(shared).map(([date, items]) => (
+            <div key={date} className="space-y-3">
+              <h3 className="font-serif text-lg first-letter:uppercase text-plum-ink">{formatEntryDate(date)}</h3>
+              <ul className="grid gap-3 md:grid-cols-2 md:items-start">
+                {items.map((entry) => (
+                  <li key={entry.id}>
+                    <EntryCard entry={entry} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        )}
+      </section>
     </div>
   );
 }
