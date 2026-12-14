@@ -28,13 +28,14 @@ create table public.exercise_assignments (
   ends_on date,
   min_days int not null default 10,
   status text not null default 'activa' check (status in ('activa', 'cerrada')),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (id, patient_id)
 );
 create index exercise_assignments_patient_idx on public.exercise_assignments (patient_id);
 
 create table public.exercise_entries (
   id uuid primary key default gen_random_uuid(),
-  assignment_id uuid not null references public.exercise_assignments(id) on delete cascade,
+  assignment_id uuid not null,
   patient_id uuid not null references public.patients(id),
   section text not null check (section in ('entry', 'reflection_emotion', 'reflection_person', 'reflection_situation')),
   schema_version int not null,
@@ -42,25 +43,14 @@ create table public.exercise_entries (
   data jsonb not null,
   shared_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  -- FK compuesta: la entrada siempre pertenece al mismo paciente que su asignación (y la asignación no puede cambiar de paciente).
+  foreign key (assignment_id, patient_id) references public.exercise_assignments (id, patient_id) on delete cascade
 );
 create index exercise_entries_assignment_idx on public.exercise_entries (assignment_id);
 create index exercise_entries_patient_idx on public.exercise_entries (patient_id);
 create trigger exercise_entries_updated_at before update on public.exercise_entries
   for each row execute function public.handle_updated_at();
-
-create function public.check_entry_patient() returns trigger
-language plpgsql security definer set search_path = ''
-as $$
-begin
-  if new.patient_id is distinct from (select patient_id from public.exercise_assignments where id = new.assignment_id) then
-    raise exception 'entry patient_id must match its assignment' using errcode = '23514';
-  end if;
-  return new;
-end $$;
-revoke execute on function public.check_entry_patient() from public, anon, authenticated;
-create trigger exercise_entries_check_patient before insert or update on public.exercise_entries
-  for each row execute function public.check_entry_patient();
 
 alter table public.patients enable row level security;
 alter table public.exercise_assignments enable row level security;

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(18);
 
 insert into auth.users (id, instance_id, email, aud, role, encrypted_password, created_at, updated_at)
 values
@@ -34,13 +34,17 @@ select is((select count(*) from public.exercise_entries), 2::bigint, 'A sees onl
 select is((select count(*) from public.patients), 1::bigint, 'A sees only own patient row');
 select throws_ok($$ insert into public.exercise_entries (assignment_id, patient_id, section, schema_version, entry_date, data)
   values ('00000000-0000-0000-0000-0000000a5b02', '00000000-0000-0000-0000-00000000aa01', 'entry', 1, current_date, '{}') $$,
-  '23514', null, 'A cannot insert entry into B assignment');
+  '23503', null, 'A cannot insert entry into B assignment (composite FK)');
+select throws_ok($$ update public.exercise_entries set assignment_id = '00000000-0000-0000-0000-0000000a5b02' where id = '00000000-0000-0000-0000-0000000e0a02' $$,
+  '23503', null, 'A cannot move own entry to B assignment');
 select throws_ok($$ insert into public.patients (full_name, email) values ('X', 'x@x.com') $$, '42501', null, 'A cannot insert patients');
 select throws_ok($$ insert into public.exercise_assignments (patient_id, exercise_key, exercise_version, assigned_by, starts_on)
   values ('00000000-0000-0000-0000-00000000aa01', 'k', 1, '00000000-0000-0000-0000-0000000000b2', current_date) $$, '42501', null, 'A cannot insert assignments');
 
 -- patient B
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000c3"}';
+select is_empty($$ select * from public.exercise_assignments where patient_id = '00000000-0000-0000-0000-00000000aa01' $$, 'B cannot see A assignments');
+select is_empty($$ select * from public.patients where id = '00000000-0000-0000-0000-00000000aa01' $$, 'B cannot see A patient row');
 select is((select count(*) from public.exercise_entries where patient_id = '00000000-0000-0000-0000-00000000aa01'), 0::bigint, 'B sees nothing of A');
 
 -- staff
@@ -52,9 +56,12 @@ select throws_ok($$ insert into public.exercise_entries (assignment_id, patient_
 select is_empty($$ with u as (update public.exercise_entries set data = '{"x":1}' returning 1) select * from u $$, 'staff update affects 0 rows');
 select is_empty($$ with d as (delete from public.exercise_entries returning 1) select * from d $$, 'staff delete affects 0 rows');
 
+select throws_ok($$ update public.exercise_assignments set patient_id = '00000000-0000-0000-0000-00000000bb02' where id = '00000000-0000-0000-0000-0000000a5a01' $$,
+  '23503', null, 'staff cannot move assignment with entries to another patient');
+
 -- A unshares, staff loses access
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b2"}';
-update public.exercise_entries set shared_at = null where id = '00000000-0000-0000-0000-0000000e0a01';
+select isnt_empty($$ with u as (update public.exercise_entries set shared_at = null where id = '00000000-0000-0000-0000-0000000e0a01' returning 1) select * from u $$, 'A unshare updated a row');
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
 select is((select count(*) from public.exercise_entries where patient_id = '00000000-0000-0000-0000-00000000aa01'), 0::bigint, 'staff loses entry after A unshares');
 
