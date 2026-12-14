@@ -6,6 +6,7 @@ import {
   SubjectReflectionForm,
   type ReflectionRow,
 } from '@/components/exercises/emotion-diary/ReflectionForms';
+import { EntryControls } from '@/components/exercises/emotion-diary/EntryControls';
 import { loadDiaryAssignment } from '../load';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,7 @@ function SubjectSection({
             {row.data.subject}
           </summary>
           <SubjectReflectionForm assignmentId={assignmentId} kind={kind} existing={row} />
+          <EntryControls entryId={row.id} shared={row.shared_at !== null} />
         </details>
       ))}
       <div className={cardClass}>
@@ -54,7 +56,7 @@ export default async function ReflectionsPage({ params }: { params: Promise<{ as
 
   const { data } = await supabase
     .from('exercise_entries')
-    .select('id, section, entry_date, data')
+    .select('id, section, entry_date, data, shared_at')
     .eq('assignment_id', assignment.id)
     .order('created_at', { ascending: true });
   const rows = (data ?? []) as Row[];
@@ -75,7 +77,8 @@ export default async function ReflectionsPage({ params }: { params: Promise<{ as
       <header className="space-y-3">
         <h1 className="font-serif text-3xl font-normal text-plum-ink md:text-4xl">Reflexiones</h1>
         <p className="text-sm leading-relaxed text-on-surface-variant md:text-base">
-          Mira hacia atrás lo que registraste y date un momento para escucharte.
+          Una vez finalizado el periodo de autorregistro, completa las reflexiones. Cada reflexión es privada hasta
+          que decidas compartirla con tu psicóloga.
         </p>
       </header>
 
@@ -88,18 +91,18 @@ export default async function ReflectionsPage({ params }: { params: Promise<{ as
             Cuando registres emociones en tu diario, aquí podrás reflexionar sobre cada una.
           </p>
         ) : (
-          basics.map((basic) => (
-            <div key={basic} className={cardClass}>
-              <h3 className="font-serif text-xl text-plum-ink">
-                Registraste {basic} {counts[basic]} {counts[basic] === 1 ? 'vez' : 'veces'}
-              </h3>
-              <EmotionReflectionForm
-                assignmentId={assignment.id}
-                basic={basic}
-                existing={bySection('reflection_emotion').find((r) => r.data.basic === basic)}
-              />
-            </div>
-          ))
+          basics.map((basic) => {
+            const existing = bySection('reflection_emotion').find((r) => r.data.basic === basic);
+            return (
+              <div key={basic} className={cardClass}>
+                <h3 className="font-serif text-xl text-plum-ink">
+                  Registraste {basic} {counts[basic]} {counts[basic] === 1 ? 'vez' : 'veces'}
+                </h3>
+                <EmotionReflectionForm assignmentId={assignment.id} basic={basic} existing={existing} />
+                {existing && <EntryControls entryId={existing.id} shared={existing.shared_at !== null} />}
+              </div>
+            );
+          })
         )}
       </section>
 

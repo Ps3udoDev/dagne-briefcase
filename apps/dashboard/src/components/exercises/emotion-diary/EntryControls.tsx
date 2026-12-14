@@ -13,7 +13,7 @@ const linkButtonClass =
   'inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50';
 
 /** Controles del paciente sobre un registro: compartir, editar y eliminar. */
-export function EntryControls({ entryId, shared, editHref }: { entryId: string; shared: boolean; editHref: string }) {
+export function EntryControls({ entryId, shared, editHref }: { entryId: string; shared: boolean; editHref?: string }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -55,15 +55,15 @@ export function EntryControls({ entryId, shared, editHref }: { entryId: string; 
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link href={editHref} className={cn(linkButtonClass, 'bg-lavender-soft/65 text-plum-ink hover:bg-lavender-soft')}>
+        {editHref && (<Link href={editHref} className={cn(linkButtonClass, 'bg-lavender-soft/65 text-plum-ink hover:bg-lavender-soft')}>
           <Pencil className="h-4 w-4" aria-hidden="true" />
           Editar
-        </Link>
+        </Link>)}
         <button
           type="button"
           disabled={pending}
           onClick={() => {
-            if (window.confirm('¿Eliminar este registro? No se puede deshacer.')) run(() => deleteEntryAction(entryId));
+            if (window.confirm('¿Eliminarlo? No se puede deshacer.')) run(() => deleteEntryAction(entryId));
           }}
           className={cn(linkButtonClass, 'text-on-surface-variant hover:bg-surface-container-low hover:text-error')}
         >

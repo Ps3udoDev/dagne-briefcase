@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { EntryDateSchema } from '@psicoiris/exercises';
 import { Button, Input, Textarea } from '@psicoiris/ui';
 import { saveEntryAction } from '@/app/(patient)/mi-espacio/diario/[assignmentId]/actions';
-import { ENTRY_QUESTIONS, INTENSITY_LABELS, type EntryData } from './EntryCard';
+import { INTENSITY_LABELS, type EntryData } from './EntryCard';
+import { ENTRY_QUESTIONS } from './questions';
 import { WheelPicker, chipClass, type EmotionPath } from './WheelPicker';
 
 const STEPS = [

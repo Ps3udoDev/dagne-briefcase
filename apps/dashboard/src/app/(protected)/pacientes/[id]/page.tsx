@@ -7,8 +7,15 @@ import { createServerSupabaseClient } from '@psicoiris/database/server';
 import { Badge } from '@psicoiris/ui';
 import { AssignDiaryButton, PatientAccessPanel } from '@/components/PatientForms';
 import { EntryCard, formatEntryDate, groupByDate, type DiaryEntryRow } from '@/components/exercises/emotion-diary/EntryCard';
+import { ReflectionCard } from '@/components/exercises/emotion-diary/ReflectionCard';
 
 export const dynamic = 'force-dynamic';
+
+const REFLECTION_GROUPS = [
+  ['reflection_emotion', 'Por emoción'],
+  ['reflection_person', 'Por persona'],
+  ['reflection_situation', 'Por situación'],
+] as const;
 
 const EXERCISE_LABELS: Record<string, string> = { 'emotion-diary': 'Diario de emociones' };
 
@@ -38,14 +45,17 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
     // RLS: el staff solo recibe registros compartidos; el filtro lo hace explícito.
     supabase
       .from('exercise_entries')
-      .select('id, entry_date, data, shared_at')
+      .select('id, section, entry_date, data, shared_at')
       .eq('patient_id', id)
-      .eq('section', 'entry')
       .not('shared_at', 'is', null)
       .order('entry_date', { ascending: false })
       .order('created_at', { ascending: false }),
   ]);
-  const shared = (sharedRows ?? []) as DiaryEntryRow[];
+  const rows = (sharedRows ?? []) as (DiaryEntryRow & { section: string })[];
+  const shared = rows.filter((r) => r.section === 'entry');
+  const reflectionGroups = REFLECTION_GROUPS.map(
+    ([section, label]) => [label, rows.filter((r) => r.section === section)] as const
+  ).filter(([, items]) => items.length > 0);
   if (!patient) notFound();
 
   return (
@@ -122,6 +132,24 @@ export default async function PatientPage({ params }: { params: Promise<{ id: st
               </ul>
             </div>
           ))
+        )}
+
+        {reflectionGroups.length > 0 && (
+          <div className="space-y-4 pt-2">
+            <h3 className="font-serif text-xl text-plum-ink">Reflexiones compartidas</h3>
+            {reflectionGroups.map(([label, items]) => (
+              <div key={label} className="space-y-3">
+                <h4 className="text-sm font-medium uppercase tracking-wider text-primary">{label}</h4>
+                <ul className="grid gap-3 md:grid-cols-2 md:items-start">
+                  {items.map((r) => (
+                    <li key={r.id}>
+                      <ReflectionCard section={r.section} data={r.data as unknown as Record<string, string>} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         )}
       </section>
     </div>

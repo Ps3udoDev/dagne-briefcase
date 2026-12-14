@@ -1,14 +1,21 @@
 'use client';
 
 import { useId, useState, useTransition, type FormEvent } from 'react';
-import { Check, Trash2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Button, FormField, Input, Textarea, cn } from '@psicoiris/ui';
-import { deleteEntryAction, saveEntryAction } from '@/app/(patient)/mi-espacio/diario/[assignmentId]/actions';
+import { saveEntryAction } from '@/app/(patient)/mi-espacio/diario/[assignmentId]/actions';
+import {
+  EMOTION_REFLECTION_QUESTIONS,
+  EXPRESSION_OPTIONS,
+  FREQUENCY_OPTIONS,
+  SUBJECT_REFLECTION_QUESTIONS,
+} from './questions';
 
 export interface ReflectionRow {
   id: string;
   entry_date: string;
   data: Record<string, string>;
+  shared_at: string | null;
 }
 
 type Section = 'reflection_emotion' | 'reflection_person' | 'reflection_situation';
@@ -44,16 +51,7 @@ function useReflectionSave(assignmentId: string, section: Section, existing?: Re
     });
   }
 
-  function remove() {
-    if (!existing || !window.confirm('¿Eliminar esta reflexión? No se puede deshacer.')) return;
-    setError(null);
-    startTransition(async () => {
-      const result = await deleteEntryAction(existing.id);
-      if (!result.ok) setError(result.error);
-    });
-  }
-
-  return { error, saved, pending, submit, remove };
+  return { error, saved, pending, submit };
 }
 
 function ChoiceGroup({
@@ -89,19 +87,7 @@ function ChoiceGroup({
   );
 }
 
-function FormFooter({
-  pending,
-  saved,
-  error,
-  isNew,
-  onDelete,
-}: {
-  pending: boolean;
-  saved: boolean;
-  error: string | null;
-  isNew: boolean;
-  onDelete?: () => void;
-}) {
+function FormFooter({ pending, saved, error, isNew }: { pending: boolean; saved: boolean; error: string | null; isNew: boolean }) {
   return (
     <div className="space-y-3">
       {error && (
@@ -114,18 +100,10 @@ function FormFooter({
           Reflexión guardada.
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending} className="flex-1 md:flex-none">
-          <Check className="h-4 w-4" aria-hidden="true" />
-          {pending ? 'Guardando...' : isNew ? 'Guardar reflexión' : 'Actualizar'}
-        </Button>
-        {onDelete && (
-          <Button type="button" variant="ghost" disabled={pending} onClick={onDelete}>
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-            Eliminar
-          </Button>
-        )}
-      </div>
+      <Button type="submit" disabled={pending} className="w-full md:w-auto">
+        <Check className="h-4 w-4" aria-hidden="true" />
+        {pending ? 'Guardando...' : isNew ? 'Guardar reflexión' : 'Actualizar'}
+      </Button>
     </div>
   );
 }
@@ -145,34 +123,16 @@ export function EmotionReflectionForm({
   const id = useId();
   const { error, saved, pending, submit } = useReflectionSave(assignmentId, 'reflection_emotion', existing);
   const d = existing?.data;
+  const q = EMOTION_REFLECTION_QUESTIONS;
 
   return (
     <form onSubmit={(e) => submit(e, { basic })} className="space-y-5">
-      <ChoiceGroup
-        name="perceived_frequency"
-        legend="¿Con qué frecuencia la sentiste?"
-        options={[
-          ['mucho', 'Mucho'],
-          ['normal', 'Normal'],
-          ['poco', 'Poco'],
-          ['nunca', 'Nunca'],
-        ]}
-        defaultValue={d?.perceived_frequency}
-      />
-      <ChoiceGroup
-        name="allowed_expression"
-        legend="¿Te permitiste expresarla?"
-        options={[
-          ['si', 'Sí'],
-          ['a_veces', 'A veces'],
-          ['no', 'No'],
-        ]}
-        defaultValue={d?.allowed_expression}
-      />
-      <FormField label="¿Cómo te sentiste?" htmlFor={`${id}-feeling`} required>
+      <ChoiceGroup name="perceived_frequency" legend={q.perceived_frequency} options={FREQUENCY_OPTIONS} defaultValue={d?.perceived_frequency} />
+      <ChoiceGroup name="allowed_expression" legend={q.allowed_expression} options={EXPRESSION_OPTIONS} defaultValue={d?.allowed_expression} />
+      <FormField label={q.feeling} htmlFor={`${id}-feeling`} required>
         <Textarea name="feeling" defaultValue={d?.feeling} {...textareaProps} />
       </FormField>
-      <FormField label="¿De qué te das cuenta?" htmlFor={`${id}-insight`} required>
+      <FormField label={q.insight} htmlFor={`${id}-insight`} required>
         <Textarea name="insight" defaultValue={d?.insight} {...textareaProps} />
       </FormField>
       <FormFooter pending={pending} saved={saved} error={error} isNew={!existing} />
@@ -191,27 +151,28 @@ export function SubjectReflectionForm({
   existing?: ReflectionRow;
 }) {
   const id = useId();
-  const { error, saved, pending, submit, remove } = useReflectionSave(assignmentId, `reflection_${kind}`, existing);
+  const { error, saved, pending, submit } = useReflectionSave(assignmentId, `reflection_${kind}`, existing);
   const d = existing?.data;
+  const q = SUBJECT_REFLECTION_QUESTIONS;
 
   return (
     <form onSubmit={(e) => submit(e)} className="space-y-5">
-      <FormField label={kind === 'person' ? '¿Con qué persona?' : '¿En qué situación?'} htmlFor={`${id}-subject`} required>
+      <FormField label={q.subject[kind]} htmlFor={`${id}-subject`} required>
         <Input name="subject" defaultValue={d?.subject} maxLength={2000} required autoComplete="off" />
       </FormField>
-      <FormField label="¿Cómo te sientes?" htmlFor={`${id}-feeling`} required>
+      <FormField label={q.feeling} htmlFor={`${id}-feeling`} required>
         <Textarea name="feeling" defaultValue={d?.feeling} {...textareaProps} />
       </FormField>
-      <FormField label="¿Dónde lo notas en tu cuerpo?" htmlFor={`${id}-body`} required>
+      <FormField label={q.body_location} htmlFor={`${id}-body`} required>
         <Textarea name="body_location" defaultValue={d?.body_location} {...textareaProps} />
       </FormField>
-      <FormField label="¿Qué pensamientos se repiten?" htmlFor={`${id}-thoughts`} required>
+      <FormField label={q.recurring_thoughts} htmlFor={`${id}-thoughts`} required>
         <Textarea name="recurring_thoughts" defaultValue={d?.recurring_thoughts} {...textareaProps} />
       </FormField>
-      <FormField label="¿De qué te das cuenta?" htmlFor={`${id}-insight`} required>
+      <FormField label={q.insight} htmlFor={`${id}-insight`} required>
         <Textarea name="insight" defaultValue={d?.insight} {...textareaProps} />
       </FormField>
-      <FormFooter pending={pending} saved={saved} error={error} isNew={!existing} onDelete={existing ? remove : undefined} />
+      <FormFooter pending={pending} saved={saved} error={error} isNew={!existing} />
     </form>
   );
 }

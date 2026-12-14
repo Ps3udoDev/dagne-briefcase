@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { z } from 'zod';
 import type { emotionDiaryV1 } from '@psicoiris/exercises';
+import { ENTRY_QUESTIONS } from './questions';
 
 export type EntryData = z.infer<typeof emotionDiaryV1.sections.entry>;
 
@@ -11,19 +12,6 @@ export interface DiaryEntryRow {
   shared_at: string | null;
 }
 
-// Preguntas del «Diario de emociones» de la psicóloga (PDF), dirigidas al paciente de tú.
-export const ENTRY_QUESTIONS = {
-  entryDate: 'Fecha',
-  place: '¿Dónde estabas?',
-  emotion: '¿Qué emoción sentiste?',
-  intensity: '¿Con qué intensidad?',
-  event: '¿Qué pasó? ¿Qué originó la emoción?',
-  body: '¿Qué sensaciones notaste en tu cuerpo?',
-  thoughts: '¿Qué pensaste?',
-  expression: '¿Cómo la expresaste?',
-  consequences: '¿Qué consecuencias tuvo?',
-  after: '¿Cómo te sentiste después de tu reacción?',
-} as const;
 
 export const INTENSITY_LABELS: Record<EntryData['intensity'], string> = {
   baja: 'Baja',

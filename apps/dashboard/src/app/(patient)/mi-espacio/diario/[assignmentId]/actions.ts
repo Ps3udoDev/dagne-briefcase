@@ -57,7 +57,8 @@ export async function saveEntryAction(input: {
       .select('id');
     if (error || !updated?.length) return { ok: false, error: 'No se pudo guardar el registro.' };
   } else {
-    if (assignment.status === 'cerrada') {
+    // Cerrado = terminó el autorregistro; las reflexiones se escriben justo después (PDF, paso 2).
+    if (assignment.status === 'cerrada' && section === 'entry') {
       return { ok: false, error: 'Este diario está cerrado y ya no admite registros nuevos.' };
     }
     const { error } = await supabase.from('exercise_entries').insert({
