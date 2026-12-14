@@ -150,3 +150,21 @@
     }
   }
 }
+
+/* Hero portrait: edges dissolve into the page instead of sitting in a framed box.
+   Two gradients intersected = vertical + horizontal fade (mask, not an overlay, so it
+   works over any background). */
+.hero-portrait-fade {
+  mask-image:
+    linear-gradient(to bottom, transparent, black 22%, black 68%, transparent),
+    linear-gradient(to right, transparent, black 12%, black 74%, transparent);
+  mask-composite: intersect;
+}
+
+@media (min-width: 1024px) {
+  .hero-portrait-fade {
+    mask-image:
+      linear-gradient(to bottom, transparent, black 12%, black 70%, transparent),
+      linear-gradient(to right, transparent, black 22%, black 66%, transparent 88%);
+  }
+}

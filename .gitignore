@@ -30,3 +30,7 @@ Thumbs.db
 
 # Client proposals (local only)
 docs/propuestas/
+
+# Docs internos: solo locales (specs, respuestas de la clienta, notas)
+docs/**/*.md
+docs/**/*.docx

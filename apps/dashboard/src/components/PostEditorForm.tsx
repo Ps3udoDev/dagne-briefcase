@@ -16,6 +16,7 @@ import {
   type PostInput,
   type PostReference,
 } from '@psicoiris/database';
+import { compressImage } from '@/lib/compress-image';
 import { Button, FormField, Input, Select, Textarea } from '@psicoiris/ui';
 import { savePostAction } from '@/app/(protected)/posts/actions';
 
@@ -81,7 +82,7 @@ export function PostEditorForm({
   }
 
   async function handleImageUpload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    let file = event.target.files?.[0];
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -92,6 +93,8 @@ export function PostEditorForm({
       event.target.value = '';
       return;
     }
+
+    file = await compressImage(file);
 
     if (file.size > MAX_IMAGE_BYTES) {
       setStatus({

@@ -13,6 +13,7 @@ import {
   createBrowserSupabaseClient,
   type SiteProfileInput,
 } from '@psicoiris/database';
+import { compressImage } from '@/lib/compress-image';
 import { Button, FormField, Input, Textarea } from '@psicoiris/ui';
 import { saveProfileAction } from '@/app/(protected)/perfil/actions';
 
@@ -64,7 +65,7 @@ export function ProfileEditorForm({ initialData }: ProfileEditorFormProps) {
     field: 'hero_image_url' | 'about_image_url',
     event: ChangeEvent<HTMLInputElement>
   ) {
-    const file = event.target.files?.[0];
+    let file = event.target.files?.[0];
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -75,6 +76,8 @@ export function ProfileEditorForm({ initialData }: ProfileEditorFormProps) {
       event.target.value = '';
       return;
     }
+
+    file = await compressImage(file);
 
     if (file.size > MAX_IMAGE_BYTES) {
       setStatus({

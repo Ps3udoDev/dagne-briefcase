@@ -1,16 +1,25 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@psicoiris/database';
 import { AmbientCanvas, Reveal } from '@psicoiris/motion';
 import { BrandMark, Button, FormField, Input } from '@psicoiris/ui';
-
-const ALLOWED_ADMIN_EMAIL = 'dagneraza123@gmail.com';
+import { PasswordInput } from '@/components/PasswordInput';
 
 export default function LoginPage() {
+  // useSearchParams exige Suspense en el build.
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const sinRol = useSearchParams().get('error') === 'sin-rol';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -21,17 +30,10 @@ export default function LoginPage() {
     setError(null);
 
     const normalizedEmail = email.trim().toLowerCase();
-    if (normalizedEmail !== ALLOWED_ADMIN_EMAIL) {
-      setError(
-        `Acceso restringido. Solo la cuenta autorizada (${ALLOWED_ADMIN_EMAIL}) puede ingresar al panel.`
-      );
-      return;
-    }
-
     setLoading(true);
     try {
       const supabase = createBrowserSupabaseClient();
-      const { data, error: signInError } =
+      const { error: signInError } =
         await supabase.auth.signInWithPassword({
           email: normalizedEmail,
           password,
@@ -40,14 +42,6 @@ export default function LoginPage() {
       if (signInError) {
         setError(
           'Credenciales inválidas. Verifica tu correo y contraseña e intenta nuevamente.'
-        );
-        return;
-      }
-
-      if (data.user?.email?.toLowerCase() !== ALLOWED_ADMIN_EMAIL) {
-        await supabase.auth.signOut();
-        setError(
-          `Esta cuenta no tiene permisos de administración. Usa ${ALLOWED_ADMIN_EMAIL}.`
         );
         return;
       }
@@ -88,7 +82,6 @@ export default function LoginPage() {
                 type="email"
                 name="email"
                 autoComplete="email"
-                placeholder={ALLOWED_ADMIN_EMAIL}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -96,9 +89,8 @@ export default function LoginPage() {
             </FormField>
 
             <FormField label="Contraseña" htmlFor="login-password" required>
-              <Input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 name="password"
                 autoComplete="current-password"
                 placeholder="••••••••"
@@ -107,6 +99,15 @@ export default function LoginPage() {
                 required
               />
             </FormField>
+
+            {sinRol && !error && (
+              <div
+                role="alert"
+                className="rounded-xl border border-error/30 bg-error/5 px-4 py-3 text-sm text-error"
+              >
+                Tu cuenta no tiene acceso configurado. Contacta a la administración.
+              </div>
+            )}
 
             {error && (
               <div

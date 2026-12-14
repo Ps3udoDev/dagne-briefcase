@@ -1,16 +1,16 @@
 import type { ReactNode } from 'react';
 import { DashboardShell } from '@/components/DashboardShell';
-import { requireAdminUser } from '@/lib/auth';
+import { requireStaffSession } from '@/lib/auth';
 
 export default async function ProtectedLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const user = await requireAdminUser();
+  const user = await requireStaffSession();
 
   return (
-    <DashboardShell userEmail={user.email ?? 'dagneraza123@gmail.com'}>
+    <DashboardShell userEmail={user.email ?? ''}>
       {children}
     </DashboardShell>
   );
