@@ -3,11 +3,16 @@ import {
   type createAdminSupabaseClient,
 } from '@psicoiris/database/server';
 
-// Solo servidor: recibe el cliente service role. Llamar siempre tras requireStaff().
+// Solo servidor: recibe el cliente service role. Llamar siempre tras requireStaffSession().
 type AdminClient = ReturnType<typeof createAdminSupabaseClient>;
 
 export type PatientAccessResult =
   | { ok: true; email: string; tempPassword: string }
+  | { ok: false; error: string };
+
+// El vínculo en user_roles lo escribe la server action (archivo 'use server') con este userId.
+export type ProvisionResult =
+  | { ok: true; email: string; tempPassword: string; userId: string }
   | { ok: false; error: string };
 
 const PER_PAGE = 200;
@@ -29,7 +34,7 @@ async function findAuthUserIdByEmail(
 export async function provisionPatientAccess(
   admin: AdminClient,
   { patientId, email: rawEmail }: { patientId: string; email: string }
-): Promise<PatientAccessResult> {
+): Promise<ProvisionResult> {
   const email = rawEmail.trim().toLowerCase();
   const existingId = await findAuthUserIdByEmail(admin, email);
 
@@ -73,11 +78,6 @@ export async function provisionPatientAccess(
     userId = data.user.id;
   }
 
-  const { error: upsertError } = await admin.from('user_roles').upsert(
-    { user_id: userId, role: 'patient', patient_id: patientId, must_change_password: true },
-    { onConflict: 'user_id' }
-  );
-  if (upsertError) throw upsertError;
 
-  return { ok: true, email, tempPassword };
+  return { ok: true, email, tempPassword, userId };
 }

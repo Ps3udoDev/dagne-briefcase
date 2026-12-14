@@ -5,7 +5,7 @@ import {
   type Post,
   type PostInput,
 } from '@psicoiris/database/server';
-import { requireStaff } from '@/lib/auth';
+import { requireStaffSession } from '@/lib/auth';
 import { PostEditorForm } from '@/components/PostEditorForm';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +15,7 @@ export default async function EditPostPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireStaff();
+  await requireStaffSession();
   const { id } = await params;
   const supabase = createAdminSupabaseClient();
 

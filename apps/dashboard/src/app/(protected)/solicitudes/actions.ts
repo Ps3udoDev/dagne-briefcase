@@ -5,7 +5,7 @@ import {
   updateContactRequestStatus,
   type ContactRequestStatus,
 } from '@psicoiris/database/server';
-import { requireStaff } from '@/lib/auth';
+import { requireStaffSession } from '@/lib/auth';
 
 export interface ContactActionResult {
   ok: boolean;
@@ -16,7 +16,7 @@ export async function updateContactStatusAction(
   id: string,
   status: ContactRequestStatus
 ): Promise<ContactActionResult> {
-  await requireStaff();
+  await requireStaffSession();
 
   try {
     await updateContactRequestStatus(id, status);

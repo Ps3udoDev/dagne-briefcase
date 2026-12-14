@@ -6,7 +6,7 @@ import {
   updateSiteProfile,
   type SiteProfileInput,
 } from '@psicoiris/database/server';
-import { requireStaff } from '@/lib/auth';
+import { requireStaffSession } from '@/lib/auth';
 import { revalidateWeb } from '@/lib/revalidate';
 
 export interface ProfileActionResult {
@@ -17,7 +17,7 @@ export interface ProfileActionResult {
 export async function saveProfileAction(
   input: SiteProfileInput
 ): Promise<ProfileActionResult> {
-  const user = await requireStaff();
+  const user = await requireStaffSession();
   const parsed = SiteProfileInputSchema.safeParse(input);
 
   if (!parsed.success) {

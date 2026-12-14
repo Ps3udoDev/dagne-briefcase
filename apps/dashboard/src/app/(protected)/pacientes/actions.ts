@@ -9,7 +9,7 @@ import {
   createServerSupabaseClient,
 } from '@psicoiris/database/server';
 import { emotionDiaryV1 } from '@psicoiris/exercises';
-import { requireStaff } from '@/lib/auth';
+import { requireStaffSession } from '@/lib/auth';
 import { provisionPatientAccess, type PatientAccessResult } from '@/lib/patient-access';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
@@ -34,7 +34,7 @@ const PatientSchema = z
 const PatientIdSchema = z.uuid();
 
 export async function createPatientAction(formData: FormData): Promise<ActionResult> {
-  const user = await requireStaff();
+  const user = await requireStaffSession();
 
   const parsed = PatientSchema.safeParse({
     full_name: formData.get('full_name') ?? '',
@@ -73,7 +73,7 @@ export async function createPatientAction(formData: FormData): Promise<ActionRes
 export async function createPatientAccessAction(
   patientId: string
 ): Promise<PatientAccessResult> {
-  await requireStaff();
+  await requireStaffSession();
 
   const id = PatientIdSchema.safeParse(patientId);
   if (!id.success) return { ok: false, error: 'Paciente no válido.' };
@@ -90,12 +90,21 @@ export async function createPatientAccessAction(
   }
 
   try {
-    const result = await provisionPatientAccess(createAdminSupabaseClient(), {
+    const admin = createAdminSupabaseClient();
+    const result = await provisionPatientAccess(admin, {
       patientId: patient.id,
       email: patient.email,
     });
+    if (!result.ok) return result;
+
+    const { error: upsertError } = await admin.from('user_roles').upsert(
+      { user_id: result.userId, role: 'patient', patient_id: patient.id, must_change_password: true },
+      { onConflict: 'user_id' }
+    );
+    if (upsertError) throw upsertError;
+
     revalidatePath(`/pacientes/${patient.id}`);
-    return result;
+    return { ok: true, email: result.email, tempPassword: result.tempPassword };
   } catch {
     return { ok: false, error: 'No se pudo crear el acceso. Intenta nuevamente.' };
   }
@@ -105,7 +114,7 @@ export async function assignExerciseAction(
   patientId: string,
   exerciseKey: 'emotion-diary'
 ): Promise<ActionResult> {
-  const user = await requireStaff();
+  const user = await requireStaffSession();
 
   const parsed = z
     .object({ patientId: PatientIdSchema, exerciseKey: z.literal(emotionDiaryV1.key) })

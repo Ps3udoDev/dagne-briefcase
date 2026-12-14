@@ -40,7 +40,7 @@ export async function getSession(): Promise<Session | null> {
   };
 }
 
-export async function requireStaff(): Promise<User> {
+export async function requireStaffSession(): Promise<User> {
   const session = await getSession();
   if (!session) redirect('/login');
   if (session.role === 'patient') redirect('/mi-espacio');
@@ -49,7 +49,7 @@ export async function requireStaff(): Promise<User> {
   return session.user;
 }
 
-export async function requirePatient(): Promise<Session> {
+export async function requirePatientSession(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect('/login');
   if (session.role !== 'patient') redirect(session.role ? '/' : '/auth/signout');

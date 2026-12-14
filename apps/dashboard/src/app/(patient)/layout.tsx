@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { cookies } from 'next/headers';
 import { createServerSupabaseClient } from '@psicoiris/database/server';
 import { PatientShell } from '@/components/patient/PatientShell';
-import { requirePatient } from '@/lib/auth';
+import { requirePatientSession } from '@/lib/auth';
 
 export default async function PatientLayout({ children }: { children: ReactNode }) {
-  const session = await requirePatient();
+  const session = await requirePatientSession();
 
   // RLS: el paciente solo lee su propia fila.
   const supabase = createServerSupabaseClient(await cookies());

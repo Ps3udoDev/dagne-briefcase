@@ -3,11 +3,11 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { createServerSupabaseClient } from '@psicoiris/database/server';
 import { emotionDiaryV1 } from '@psicoiris/exercises';
-import { requirePatient } from '@/lib/auth';
+import { requirePatientSession } from '@/lib/auth';
 
 /** Carga la asignación del paciente con sesión; inexistente o ajena (RLS → null) da 404. */
 export async function loadDiaryAssignment(assignmentId: string) {
-  await requirePatient();
+  await requirePatientSession();
   if (!z.uuid().safeParse(assignmentId).success) notFound();
 
   const supabase = createServerSupabaseClient(await cookies());

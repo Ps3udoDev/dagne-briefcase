@@ -5,12 +5,12 @@ import { createServerSupabaseClient } from '@psicoiris/database/server';
 import { emotionDiaryV1 } from '@psicoiris/exercises';
 import { Badge } from '@psicoiris/ui';
 import { DiaryProgress } from '@/components/exercises/emotion-diary/DiaryProgress';
-import { requirePatient } from '@/lib/auth';
+import { requirePatientSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export default async function MiEspacioPage() {
-  await requirePatient();
+  await requirePatientSession();
   const supabase = createServerSupabaseClient(await cookies());
 
   // RLS: el paciente solo lee sus asignaciones y registros.

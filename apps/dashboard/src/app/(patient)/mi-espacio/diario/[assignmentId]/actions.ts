@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createServerSupabaseClient } from '@psicoiris/database/server';
 import { EntryDateSchema, getExerciseSchema } from '@psicoiris/exercises';
-import { requirePatient } from '@/lib/auth';
+import { requirePatientSession } from '@/lib/auth';
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -24,7 +24,7 @@ export async function saveEntryAction(input: {
   entryDate: string;
   data: unknown;
 }): Promise<ActionResult> {
-  const session = await requirePatient();
+  const session = await requirePatientSession();
   if (!session.patientId) return { ok: false, error: 'Tu cuenta no está vinculada a un paciente.' };
 
   const parsed = SaveInputSchema.safeParse(input);
@@ -75,7 +75,7 @@ export async function saveEntryAction(input: {
 }
 
 export async function setEntrySharedAction(entryId: string, shared: boolean): Promise<ActionResult> {
-  await requirePatient();
+  await requirePatientSession();
   const parsed = z.object({ entryId: z.uuid(), shared: z.boolean() }).safeParse({ entryId, shared });
   if (!parsed.success) return { ok: false, error: 'Datos inválidos.' };
 
@@ -92,7 +92,7 @@ export async function setEntrySharedAction(entryId: string, shared: boolean): Pr
 }
 
 export async function deleteEntryAction(entryId: string): Promise<ActionResult> {
-  await requirePatient();
+  await requirePatientSession();
   const id = z.uuid().safeParse(entryId);
   if (!id.success) return { ok: false, error: 'Datos inválidos.' };
 
