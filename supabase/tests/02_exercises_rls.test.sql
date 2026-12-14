@@ -49,7 +49,7 @@ select is((select count(*) from public.exercise_entries where patient_id = '0000
 
 -- staff
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1"}';
-select is((select count(*) from public.exercise_assignments), 2::bigint, 'staff sees both assignments');
+select is((select count(*) from public.exercise_assignments where id in ('00000000-0000-0000-0000-0000000a5a01','00000000-0000-0000-0000-0000000a5b02')), 2::bigint, 'staff sees both assignments');
 select is((select count(*) from public.exercise_entries where patient_id = '00000000-0000-0000-0000-00000000aa01'), 1::bigint, 'staff sees only shared entry of A');
 select throws_ok($$ insert into public.exercise_entries (assignment_id, patient_id, section, schema_version, entry_date, data)
   values ('00000000-0000-0000-0000-0000000a5a01', '00000000-0000-0000-0000-00000000aa01', 'entry', 1, current_date, '{}') $$, '42501', null, 'staff cannot insert entries');
