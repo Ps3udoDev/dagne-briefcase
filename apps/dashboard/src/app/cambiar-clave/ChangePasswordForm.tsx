@@ -2,7 +2,8 @@
 
 import { useState, useTransition, type FormEvent } from 'react';
 import { Lock } from 'lucide-react';
-import { Button, FormField, Input } from '@psicoiris/ui';
+import { Button, FormField } from '@psicoiris/ui';
+import { PasswordInput } from '@/components/PasswordInput';
 import { changePasswordAction } from './actions';
 
 export function ChangePasswordForm() {
@@ -23,10 +24,10 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <FormField label="Nueva contraseña" htmlFor="new-password" required>
-        <Input id="new-password" type="password" name="password" autoComplete="new-password" minLength={10} maxLength={72} required />
+        <PasswordInput id="new-password" name="password" autoComplete="new-password" minLength={10} maxLength={72} required />
       </FormField>
       <FormField label="Repite la contraseña" htmlFor="confirm-password" required>
-        <Input id="confirm-password" type="password" name="confirm" autoComplete="new-password" minLength={10} maxLength={72} required />
+        <PasswordInput id="confirm-password" name="confirm" autoComplete="new-password" minLength={10} maxLength={72} required />
       </FormField>
       <p className="text-xs text-on-surface-variant">Mínimo 10 caracteres.</p>
 

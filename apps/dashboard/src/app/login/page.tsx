@@ -6,6 +6,7 @@ import { Lock } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@psicoiris/database';
 import { AmbientCanvas, Reveal } from '@psicoiris/motion';
 import { BrandMark, Button, FormField, Input } from '@psicoiris/ui';
+import { PasswordInput } from '@/components/PasswordInput';
 
 export default function LoginPage() {
   // useSearchParams exige Suspense en el build.
@@ -88,9 +89,8 @@ function LoginForm() {
             </FormField>
 
             <FormField label="Contraseña" htmlFor="login-password" required>
-              <Input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 name="password"
                 autoComplete="current-password"
                 placeholder="••••••••"
