@@ -61,7 +61,7 @@ export async function provisionPatientAccess(
   const tempPassword = generateTempPassword();
   let userId = existingId;
   if (userId) {
-    const { error } = await admin.auth.admin.updateUserById(userId, { password: tempPassword });
+    const { error } = await admin.auth.admin.updateUserById(userId, { password: tempPassword, email_confirm: true });
     if (error) throw error;
   } else {
     const { data, error } = await admin.auth.admin.createUser({

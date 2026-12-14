@@ -14,6 +14,9 @@ export function PatientShell({ name, children }: { name: string; children: React
     setSigningOut(true);
     try {
       await createBrowserSupabaseClient().auth.signOut();
+      Object.keys(localStorage)
+        .filter((k) => k.startsWith('diary-draft:'))
+        .forEach((k) => localStorage.removeItem(k));
       router.push('/login');
       router.refresh();
     } finally {

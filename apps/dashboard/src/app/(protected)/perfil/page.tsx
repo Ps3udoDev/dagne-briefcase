@@ -3,6 +3,7 @@ import {
   type SiteProfile,
   type SiteProfileInput,
 } from '@psicoiris/database/server';
+import { requireStaff } from '@/lib/auth';
 import { ProfileEditorForm } from '@/components/ProfileEditorForm';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +49,7 @@ const DEFAULT_PROFILE: SiteProfileInput = {
 };
 
 export default async function ProfilePage() {
+  await requireStaff();
   const supabase = createAdminSupabaseClient();
   const { data } = await supabase
     .from('site_profile')
