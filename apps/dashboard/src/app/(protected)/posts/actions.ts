@@ -7,7 +7,7 @@ import {
   upsertPost,
   type PostInput,
 } from '@psicoiris/database/server';
-import { requireAdminUser } from '@/lib/auth';
+import { requireStaff } from '@/lib/auth';
 import { revalidateWeb } from '@/lib/revalidate';
 
 export interface PostActionResult {
@@ -19,7 +19,7 @@ export interface PostActionResult {
 export async function savePostAction(
   input: PostInput & { id?: string }
 ): Promise<PostActionResult> {
-  const user = await requireAdminUser();
+  const user = await requireStaff();
   const { id, ...rest } = input;
 
   const parsed = PostInputSchema.safeParse({
@@ -65,7 +65,7 @@ export async function savePostAction(
 }
 
 export async function deletePostAction(id: string): Promise<PostActionResult> {
-  await requireAdminUser();
+  await requireStaff();
 
   try {
     await deletePost(id);
