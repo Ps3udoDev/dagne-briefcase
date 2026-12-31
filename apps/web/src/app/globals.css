@@ -151,20 +151,193 @@
   }
 }
 
-/* Hero portrait: edges dissolve into the page instead of sitting in a framed box.
-   Two gradients intersected = vertical + horizontal fade (mask, not an overlay, so it
-   works over any background). */
-.hero-portrait-fade {
-  mask-image:
-    linear-gradient(to bottom, transparent, black 22%, black 68%, transparent),
-    linear-gradient(to right, transparent, black 12%, black 74%, transparent);
-  mask-composite: intersect;
+/* Recorrido del iris. Base = página estática legible (sin JS o con movimiento
+   reducido): cada escena pinta su propio fondo. */
+.journey-stage,
+.journey-rail {
+  display: none;
 }
 
-@media (min-width: 1024px) {
-  .hero-portrait-fade {
-    mask-image:
-      linear-gradient(to bottom, transparent, black 12%, black 70%, transparent),
-      linear-gradient(to right, transparent, black 22%, black 66%, transparent 88%);
+.journey-scene {
+  position: relative;
+  z-index: 10;
+  background: var(--scene-bg);
+}
+
+.journey-chapter {
+  padding-block: 5rem;
+}
+
+.journey-focus,
+[data-focus='width'] {
+  display: none;
+}
+
+.journey-pin-center {
+  display: flex;
+  justify-content: center;
+}
+
+.masked-word {
+  display: inline-block;
+  overflow: hidden;
+  /* aire para que la máscara no corte descendentes ni tildes */
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  vertical-align: top;
+}
+
+.masked-word > span {
+  display: inline-block;
+}
+
+/* Encuadre de la foto actual: rostro centrado y fuera el texto que trae a la derecha. */
+.hero-portrait {
+  object-position: left center;
+  transform: scale(1.18);
+  transform-origin: 28% 30%;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .journey-stage {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .journey-layer,
+  .journey-canvas {
+    position: absolute;
+    inset: 0;
+  }
+
+  .journey-layer {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 14svh;
+  }
+
+  .journey-word {
+    font-family: var(--font-newsreader), Georgia, serif;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  .journey-scene {
+    background: transparent;
+  }
+
+  .journey-hero {
+    min-height: 105svh;
+    padding-bottom: 12svh;
+  }
+
+  .journey-chapter {
+    /* pausa con todo quieto: más de ~20svh se siente como scroll atascado */
+    padding-block: 0 18svh;
+  }
+
+  .journey-pin,
+  .journey-pin-center {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    padding-top: 5rem;
+  }
+
+  .journey-pin {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .journey-pin-center {
+    align-items: center;
+  }
+
+  .journey-focus {
+    display: block;
+    flex: 1;
+    min-height: 9rem;
+    margin-block: 1rem;
+  }
+
+  [data-focus='width'] {
+    display: block;
+  }
+
+  @media (min-width: 1024px) {
+    .journey-layer {
+      align-items: center;
+      padding-top: 5rem;
+    }
+
+    .journey-pin {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 4rem;
+    }
+
+    .journey-focus {
+      height: 58svh;
+    }
+
+    .journey-rail {
+      display: block;
+      position: fixed;
+      inset-block: 5rem 0;
+      inset-inline-end: 0.75rem;
+      z-index: 20;
+      pointer-events: none;
+      transition: color 0.4s;
+    }
+
+    .journey-rail ol {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .journey-rail a {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      min-height: 1.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .journey-rail a::after {
+      content: '';
+      pointer-events: auto;
+      width: 1.75rem;
+      height: 1.75rem;
+      background: linear-gradient(currentColor, currentColor) right center / 0.75rem 2px no-repeat;
+      opacity: 0.55;
+      transition: background-size 0.3s, opacity 0.3s;
+    }
+
+    .journey-rail a span {
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .journey-rail a:is(:hover, :focus-visible) span {
+      opacity: 1;
+    }
+
+    .journey-rail a:is(:hover, :focus-visible, [aria-current])::after {
+      background-size: 1.75rem 3px;
+      opacity: 1;
+    }
   }
 }
