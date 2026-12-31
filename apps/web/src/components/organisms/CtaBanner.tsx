@@ -1,46 +1,34 @@
 import Link from 'next/link';
-import { ArrowRight, Heart } from 'lucide-react';
-import { Reveal } from '@psicoiris/motion';
+import { ChapterMotion, MaskedWords } from '@psicoiris/motion';
+import type { Journey } from '@/lib/journey';
 
-export function CtaBanner() {
+/** Cierre: el iris del inicio vuelve, y en la pupila está la invitación. */
+export function CtaBanner({ scene }: { scene: Journey['closing'] }) {
   return (
-    <section className="w-full bg-surface py-space-lg">
-      <div className="mx-auto w-full max-w-[1200px] px-margin md:px-gutter-desktop lg:px-margin-desktop">
-        <Reveal>
-          <div className="relative mx-auto max-w-4xl overflow-hidden rounded-3xl bg-surface-container-high p-space-lg text-center shadow-calmed md:p-space-2xl">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -right-20 h-64 w-64 rounded-full bg-secondary-container/50 blur-2xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-surface-bright/80 blur-2xl"
-            />
-
-            <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
-              <span className="mb-space-sm flex h-12 w-12 items-center justify-center rounded-full bg-surface text-primary shadow-sm">
-                <Heart aria-hidden="true" className="h-5 w-5" />
-              </span>
-
-              <h2 className="mb-space-xs font-serif text-[2rem] font-normal leading-[1.25] tracking-[-0.01em] text-plum-ink lg:text-[2.5rem]">
-                Dar el primer paso también es una forma de cuidarte
-              </h2>
-
-              <p className="mb-space-lg text-base leading-relaxed text-on-surface-variant">
-                Si sientes que es el momento de dedicarte un tiempo de escucha genuina,
-                podemos agendar un primer encuentro para conocernos.
-              </p>
-
+    <section
+      id={scene.id}
+      className="journey-scene journey-chapter"
+      style={{ '--scene-bg': scene.bg, color: scene.ink } as React.CSSProperties}
+    >
+      <div data-pin className="journey-pin-center px-margin">
+        <div
+          data-focus
+          className="flex aspect-square w-[min(78vw,64svh,560px)] items-center justify-center"
+        >
+          <ChapterMotion className="flex w-[86%] flex-col items-center text-center">
+            <h2 className="mb-5 text-balance font-serif text-[1.6rem] font-normal leading-[1.12] tracking-[-0.015em] md:mb-8 md:text-[2.75rem]">
+              <MaskedWords text="Dar el primer paso también es una forma de cuidarte" />
+            </h2>
+            <div data-line-in>
               <Link
                 href="/#contacto"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-primary px-8 py-4 text-base font-medium text-on-primary shadow-calmed transition-colors hover:bg-primary-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-[#FBECFD] px-6 py-3 text-sm font-semibold text-plum-ink transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FBECFD] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3A2146] md:px-8 md:text-base"
               >
-                <span>Solicitar una primera consulta</span>
-                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                Solicitar una primera consulta
               </Link>
             </div>
-          </div>
-        </Reveal>
+          </ChapterMotion>
+        </div>
       </div>
     </section>
   );

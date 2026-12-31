@@ -1,20 +1,42 @@
 import Link from 'next/link';
 import { ArrowRight, Quote } from 'lucide-react';
 import type { SiteProfile } from '@psicoiris/database';
-import { Reveal, ScrollDrift } from '@psicoiris/motion';
+import { ChapterMotion, Reveal, ScrollDrift } from '@psicoiris/motion';
+import type { Journey } from '@/lib/journey';
 import { BrandMark } from '@psicoiris/ui';
 import { ResilientImage } from '@/components/atoms/ResilientImage';
 
+const PILLARS = [
+  {
+    title: 'Escucha sin juicio',
+    description:
+      'Un espacio seguro donde cada experiencia y emoción es acogida con respeto absoluto y escucha atenta.',
+  },
+  {
+    title: 'Acompañamiento personalizado',
+    description:
+      'Planes terapéuticos adaptados a tu historia personal, tus necesidades específicas y tus tiempos particulares.',
+  },
+  {
+    title: 'Espacio confidencial',
+    description:
+      'Privacidad rigurosa y código deontológico estricto que garantizan la reserva de cada sesión de consulta.',
+  },
+] as const;
+
 export interface AboutSectionProps {
   profile: SiteProfile;
+  scene: Journey['about'];
 }
 
-export function AboutSection({ profile }: AboutSectionProps) {
+export function AboutSection({ profile, scene }: AboutSectionProps) {
   return (
     <section
-      id="sobre-mi"
-      className="w-full bg-surface-container-low py-space-xl lg:py-space-2xl"
+      id={scene.id}
+      className="journey-scene w-full pb-24 pt-12 motion-safe:pb-[22svh]"
+      style={{ '--scene-bg': scene.bg } as React.CSSProperties}
     >
+      <div data-focus="width" aria-hidden="true" className="h-[34svh] w-full" />
       <div className="mx-auto w-full max-w-[1200px] px-margin md:px-gutter-desktop lg:px-margin-desktop">
         <div className="grid grid-cols-1 items-center gap-gutter-desktop lg:grid-cols-12">
           <Reveal className="flex flex-col items-start lg:col-span-7 lg:pr-space-md">
@@ -100,6 +122,17 @@ export function AboutSection({ profile }: AboutSectionProps) {
             </blockquote>
           </Reveal>
         </div>
+
+        <ChapterMotion>
+          <ul className="mt-16 grid grid-cols-1 gap-10 border-t border-mauve-border pt-10 md:grid-cols-3 lg:mt-24">
+            {PILLARS.map((pillar) => (
+              <li key={pillar.title}>
+                <h3 className="mb-2 font-serif text-2xl leading-snug text-plum-ink">{pillar.title}</h3>
+                <p className="text-base leading-[1.65] text-on-surface-variant">{pillar.description}</p>
+              </li>
+            ))}
+          </ul>
+        </ChapterMotion>
       </div>
     </section>
   );

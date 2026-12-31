@@ -1,117 +1,92 @@
 import Link from 'next/link';
-import { ArrowDown, Calendar, Lock, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowDown, Lock, ShieldCheck } from 'lucide-react';
 import type { SiteProfile } from '@psicoiris/database';
-import { Reveal, ScrollDrift } from '@psicoiris/motion';
-import { Badge, BrandMark } from '@psicoiris/ui';
+import { ChapterMotion } from '@psicoiris/motion';
+import { BrandMark } from '@psicoiris/ui';
 import { ResilientImage } from '@/components/atoms/ResilientImage';
-import { HeroAmbient } from './HeroAmbient';
+import type { Journey } from '@/lib/journey';
 
 export interface HeroSectionProps {
   profile: SiteProfile;
+  scene: Journey['hero'];
 }
 
-export function HeroSection({ profile }: HeroSectionProps) {
+export function HeroSection({ profile, scene }: HeroSectionProps) {
+  const placeholder = (
+    <div className="flex h-full w-full flex-col items-center justify-center bg-lavender-soft p-8 text-center">
+      <BrandMark size={84} showWordmark={false} idPrefix="web-hero" className="mb-4" />
+      <p className="font-serif text-xl italic text-plum-ink">{profile.clinician_name}</p>
+    </div>
+  );
+
   return (
-    <section className="relative w-full overflow-hidden bg-surface py-space-xl lg:py-space-2xl">
-      <HeroAmbient />
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-secondary-container/30 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-1/2 h-80 w-80 rounded-full bg-surface-container-high/60 blur-3xl"
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-margin md:px-gutter-desktop lg:px-margin-desktop">
-        <div className="grid grid-cols-1 items-center gap-gutter-desktop lg:grid-cols-12">
-          <Reveal className="relative z-10 flex flex-col items-start lg:col-span-7">
-            <Badge variant="lavender" className="mb-space-sm gap-2 px-3.5 py-1.5 uppercase tracking-widest text-primary">
-              <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
-              <span>{profile.hero_badge}</span>
-            </Badge>
-
-            <h1 className="mb-space-md font-serif text-[2.5rem] font-normal leading-[1.15] tracking-[-0.015em] text-plum-ink lg:text-[3.5rem] lg:tracking-[-0.02em]">
-              {profile.hero_title}
-            </h1>
-
-            <p className="mb-space-lg max-w-xl text-base leading-[1.7] text-on-surface-variant md:text-lg">
-              {profile.hero_subtitle}
-            </p>
-
-            <div className="flex w-full flex-col items-stretch gap-space-sm sm:w-auto sm:flex-row sm:items-center">
-              <Link
-                href="/#contacto"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-primary px-7 py-3.5 text-base font-medium text-on-primary shadow-calmed transition-colors hover:bg-primary-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-              >
-                <span>Solicitar una primera consulta</span>
-                <Calendar aria-hidden="true" className="h-4 w-4" />
-              </Link>
-
-              <Link
-                href="/#sobre-mi"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-mauve-border bg-lavender-soft/50 px-6 py-3.5 text-base font-medium text-plum-ink transition-colors hover:bg-lavender-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-              >
-                <span>Conoce mi enfoque</span>
-                <ArrowDown aria-hidden="true" className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="mt-space-lg flex flex-wrap items-center gap-x-space-md gap-y-2 text-xs font-semibold tracking-wide text-on-surface-variant">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary" />
-                <span>{profile.professional_license || 'Colegiada Oficial'}</span>
-              </span>
-              <span aria-hidden="true" className="h-1 w-1 rounded-full bg-outline-variant" />
-              <span className="inline-flex items-center gap-1.5">
-                <Lock aria-hidden="true" className="h-4 w-4 text-primary" />
-                <span>100% Confidencial</span>
-              </span>
-            </div>
-          </Reveal>
-
-          <div className="relative lg:col-span-5">
+    <section
+      id={scene.id}
+      className="journey-scene journey-hero"
+      style={{ '--scene-bg': scene.bg } as React.CSSProperties}
+    >
+      <div className="mx-auto grid w-full max-w-[1200px] items-center gap-16 px-margin pb-12 pt-12 md:px-gutter-desktop lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:px-margin-desktop lg:py-8">
+        {/* La pupila: el iris 3D se dibuja alrededor de este círculo */}
+        <div className="flex justify-center lg:order-2">
+          <div
+            data-focus
+            className="aspect-square w-[min(52vw,15rem)] overflow-hidden rounded-full lg:w-[min(24vw,50svh,21.5rem)]"
+          >
             {profile.hero_image_url ? (
-              <ScrollDrift>
-                <div className="relative -mx-margin md:mx-auto md:max-w-md lg:-ml-16 lg:-mr-8 lg:max-w-none">
-                  <ResilientImage
-                    src={profile.hero_image_url}
-                    alt={`${profile.clinician_name} - ${profile.clinician_title}`}
-                    width={1672}
-                    height={941}
-                    priority
-                    className="hero-portrait-fade h-[440px] w-full object-cover object-left md:h-[520px] lg:h-[640px] lg:object-[10%_center]"
-                  />
-
-                  <p className="relative mx-margin -mt-16 rounded-2xl border border-mauve-border/60 bg-surface/80 px-4 py-3 text-sm leading-snug text-on-surface-variant shadow-sm backdrop-blur-md md:mx-0 lg:absolute lg:bottom-20 lg:left-24 lg:right-20 lg:mt-0">
-                    {profile.modality_summary}
-                  </p>
-
-                  <div className="absolute left-margin top-10 hidden items-center gap-2 rounded-full bg-surface/90 px-4 py-2 text-xs font-medium text-plum-ink shadow-calmed backdrop-blur-sm sm:inline-flex lg:left-28 lg:top-16">
-                    <Sparkles aria-hidden="true" className="h-4 w-4 text-primary" />
-                    <span>Espacio sereno &amp; seguro</span>
-                  </div>
-                </div>
-              </ScrollDrift>
+              <ResilientImage
+                src={profile.hero_image_url}
+                alt={`${profile.clinician_name} - ${profile.clinician_title}`}
+                width={1672}
+                height={941}
+                priority
+                className="hero-portrait h-full w-full object-cover"
+                fallback={placeholder}
+              />
             ) : (
-              <div className="relative mt-space-md rounded-3xl bg-surface-container-low p-3 shadow-calmed lg:mt-0">
-                <div className="relative overflow-hidden rounded-2xl">
-                  <div className="flex h-[380px] w-full flex-col items-center justify-center bg-gradient-to-br from-surface-container-lowest via-rose-dust to-lavender-soft/70 p-8 text-center md:h-[480px]">
-                    <BrandMark size={84} showWordmark={false} idPrefix="web-hero" className="mb-6" />
-                    <p className="font-serif text-2xl italic text-plum-ink">{profile.clinician_name}</p>
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
-                      {profile.clinician_title}
-                    </p>
-                  </div>
-                  <div className="absolute bottom-4 left-4 right-4 rounded-xl bg-surface/95 px-4 py-3 shadow-sm backdrop-blur-md">
-                    <p className="text-sm leading-snug text-on-surface-variant">{profile.modality_summary}</p>
-                  </div>
-                </div>
-              </div>
+              placeholder
             )}
           </div>
         </div>
+
+        <ChapterMotion className="flex flex-col items-start lg:order-1">
+          <p className="mb-4 text-sm font-medium text-primary">{profile.hero_badge}</p>
+          <h1 className="mb-5 text-balance font-serif text-[2.6rem] font-normal leading-[1.05] tracking-[-0.02em] text-plum-ink md:text-6xl lg:text-[min(4vw,4rem)] lg:leading-[1.02]">
+            {profile.hero_title}
+          </h1>
+          <p className="mb-7 max-w-xl text-base leading-[1.65] text-on-surface-variant md:text-lg">
+            {profile.hero_subtitle}
+          </p>
+
+          <div className="flex w-full flex-col items-stretch gap-space-sm sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            <Link
+              href="/#contacto"
+              className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-primary px-7 py-3.5 text-base font-medium text-on-primary transition-colors hover:bg-plum-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              Solicitar una primera consulta
+            </Link>
+            <Link
+              href="/#acompanamiento"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-5 py-3.5 text-base font-medium text-plum-ink underline decoration-mauve-border underline-offset-8 transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span>Empezar el recorrido</span>
+              <ArrowDown aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <p className="mt-6 max-w-xl text-sm leading-relaxed text-on-surface-variant">
+            {profile.modality_summary}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-space-md gap-y-2 text-xs font-semibold text-on-surface-variant">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck aria-hidden="true" className="h-4 w-4 text-primary" />
+              <span>{profile.professional_license || 'Colegiada Oficial'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Lock aria-hidden="true" className="h-4 w-4 text-primary" />
+              <span>100% Confidencial</span>
+            </span>
+          </div>
+        </ChapterMotion>
       </div>
     </section>
   );

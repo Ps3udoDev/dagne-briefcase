@@ -1,4 +1,4 @@
-import { ScrollProgressBar } from '@psicoiris/motion';
+import { JourneyStage, ScrollProgressBar } from '@psicoiris/motion';
 import { AboutSection } from '@/components/organisms/AboutSection';
 import { ArticlesPreview } from '@/components/organisms/ArticlesPreview';
 import { ContactForm } from '@/components/organisms/ContactForm';
@@ -8,7 +8,7 @@ import { HeroSection } from '@/components/organisms/HeroSection';
 import { Navbar } from '@/components/organisms/Navbar';
 import { ProcessSection } from '@/components/organisms/ProcessSection';
 import { ServicesSection } from '@/components/organisms/ServicesSection';
-import { TrustPillars } from '@/components/organisms/TrustPillars';
+import { buildJourney } from '@/lib/journey';
 import { fetchPublishedPostsSafe, fetchSiteProfileSafe } from '@/lib/queries';
 
 export const revalidate = 3600;
@@ -18,6 +18,7 @@ export default async function HomePage() {
     fetchSiteProfileSafe(),
     fetchPublishedPostsSafe(3),
   ]);
+  const journey = buildJourney(profile);
 
   return (
     <>
@@ -26,15 +27,17 @@ export default async function HomePage() {
         brandName={profile.brand_name}
         clinicianTitle={profile.clinician_title}
       />
-      <main className="w-full bg-surface">
-        <HeroSection profile={profile} />
-        <TrustPillars />
-        <ServicesSection services={profile.services} />
-        <AboutSection profile={profile} />
-        <ProcessSection steps={profile.process_steps} />
-        <CtaBanner />
-        <ArticlesPreview posts={posts} />
-        <ContactForm profile={profile} />
+      <main className="relative isolate w-full bg-surface">
+        <JourneyStage scenes={journey.all} />
+        <HeroSection profile={profile} scene={journey.hero} />
+        <ServicesSection services={profile.services} journey={journey} />
+        <AboutSection profile={profile} scene={journey.about} />
+        <ProcessSection steps={profile.process_steps} scenes={journey.steps} />
+        <CtaBanner scene={journey.closing} />
+        <div className="relative z-10 bg-surface">
+          <ArticlesPreview posts={posts} />
+          <ContactForm profile={profile} />
+        </div>
       </main>
       <Footer profile={profile} />
     </>

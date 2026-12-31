@@ -4,7 +4,8 @@ import { Suspense, useState, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock } from 'lucide-react';
 import { createBrowserSupabaseClient } from '@psicoiris/database';
-import { AmbientCanvas, Reveal } from '@psicoiris/motion';
+import { Reveal } from '@psicoiris/motion';
+import { AmbientCanvas } from '@psicoiris/motion/ambient-canvas';
 import { BrandMark, Button, FormField, Input } from '@psicoiris/ui';
 import { PasswordInput } from '@/components/PasswordInput';
 

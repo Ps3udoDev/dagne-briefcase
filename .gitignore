@@ -34,3 +34,10 @@ docs/propuestas/
 # Docs internos: solo locales (specs, respuestas de la clienta, notas)
 docs/**/*.md
 docs/**/*.docx
+
+# Referencias visuales y material de la clienta: solo local
+docs/references/
+docs/image.png
+docs/propuesta/*.pdf
+docs/propuesta/*.jpeg
+.reanimate/
